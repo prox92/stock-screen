@@ -1,0 +1,33 @@
+name: Weekly Sector Filter Report
+
+on:
+  schedule:
+    # 매주 월요일 07:00 KST (UTC 일요일 22:00)
+    - cron: '0 22 * * 0'
+  # 필요할 때 GitHub 웹에서 수동 실행 버튼으로 테스트 가능
+  workflow_dispatch:
+
+jobs:
+  run-sector-filter:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install yfinance pandas numpy requests
+
+      - name: Run weekly sector filter & send Telegram report
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python send_weekly_report.py
